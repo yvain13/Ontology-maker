@@ -33,6 +33,7 @@ the Playground already uses.
 | `public/maker/` | Icon and link-preview image |
 | `tests/maker/`, `playwright.maker.config.ts` | Browser tests |
 | `.github/workflows/ontology-maker.yml` | Runs the browser tests |
+| `.gitleaksignore` | Known false alarms for the secret scan |
 
 These are the only Microsoft files we changed. Keep it that way: put new work in
 the folders above.
@@ -43,7 +44,7 @@ the folders above.
 | `src/components/Header.tsx` | The logo block is now `<PlaygroundBrand>` |
 | `src/components/AboutModal.tsx` | One line with the attribution |
 | `vite.config.ts` | Adds the `ontologyMaker()` plugin |
-| `package.json`, `package-lock.json` | Four dependencies and the `test:maker` script |
+| `package.json`, `package-lock.json` | Four dependencies, the `test:maker` script, and a newer Playwright that runs on GitHub's Ubuntu 26.04 |
 | `.github/workflows/deploy-ghpages.yml` | No longer limited to Microsoft's repository |
 | `tests/performance/rdf-preservation.spec.ts` | Opens `/#/`, because `/` is now the create page |
 | `README.md` | A short introduction at the top |

@@ -2,7 +2,7 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
 
-const KEY = 'test-key-0123456789';
+const KEY = 'fake-key'; // Short, so the secret scan doesn't take it for a real one.
 const file = (name: string) => `tests/maker/fixtures/${name}`;
 const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' };
 
