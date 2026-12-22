@@ -78,7 +78,7 @@ test('native worker, textarea, and clipboard preserve RDF text semantics', async
     'clipboard-read',
     'clipboard-write',
   ]);
-  await page.goto('/', { waitUntil: 'networkidle' });
+  await page.goto('/#/', { waitUntil: 'networkidle' });
   await page.getByRole('button', { name: 'Import / Export' }).click();
   await page.locator('input[type="file"]').setInputFiles({
     name: 'utf16-browser.rdf',
@@ -140,7 +140,7 @@ test('native import rejects DOCTYPE before projection or network access', async 
   await page.addInitScript(() => {
     localStorage.setItem('ontology-quest-tour-dismissed', 'true');
   });
-  await page.goto('/', { waitUntil: 'networkidle' });
+  await page.goto('/#/', { waitUntil: 'networkidle' });
   await page.getByRole('button', { name: 'Import / Export' }).click();
   await page.locator('input[type="file"]').setInputFiles({
     name: 'doctype.rdf',
@@ -194,7 +194,7 @@ test('deployed CSP permits the inline RDF worker', async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem('ontology-quest-tour-dismissed', 'true');
   });
-  await page.goto('/', { waitUntil: 'networkidle' });
+  await page.goto('/#/', { waitUntil: 'networkidle' });
   await page.getByRole('button', { name: 'Import / Export' }).click();
   await page.locator('input[type="file"]').setInputFiles({
     name: 'csp-worker.rdf',

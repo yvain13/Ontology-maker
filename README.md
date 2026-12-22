@@ -2,6 +2,11 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
 
+> **This is Ontology Maker**, a fork that turns a document into an ontology you
+> can edit, using your own AI key. Open the site, or `#/create`, to start. See
+> [how it works and how to update it](docs/ontology-maker.md). The rest of this
+> page is Microsoft's. Not affiliated with Microsoft.
+
 > Note: This project was developed with AI-assisted coding.
 
 **[Try it live &#x2192; microsoft.github.io/Ontology-Playground](https://microsoft.github.io/Ontology-Playground/)**
