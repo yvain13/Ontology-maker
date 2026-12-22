@@ -9,6 +9,7 @@ import {
   isSameRdfDocumentRevision,
 } from '../lib/rdf/document';
 import { Palette, Check, Database, Trophy, HelpCircle, FileJson, LayoutGrid, Sparkles, FileText, Share2, PenTool, BookOpen, Menu, X, Download, Info } from 'lucide-react';
+import { PlaygroundBrand } from '../maker/brand';
 
 interface HeaderProps {
   onAboutClick: () => void;
@@ -215,21 +216,7 @@ export function Header({ onAboutClick, onHelpClick, onDataSourcesClick, onImport
 
   return (
     <header className="header">
-      <div className="header-logo">
-        <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <rect width="32" height="32" rx="4" fill="#0078D4"/>
-          <path d="M8 8H15V15H8V8Z" fill="white"/>
-          <path d="M17 8H24V15H17V8Z" fill="white" opacity="0.7"/>
-          <path d="M8 17H15V24H8V17Z" fill="white" opacity="0.7"/>
-          <path d="M17 17H24V24H17V17Z" fill="white" opacity="0.5"/>
-        </svg>
-        <div>
-          <span className="header-title">
-            Ontology Playground <span className="header-title-preview">(Preview)</span>
-          </span>
-          <span className="header-context">{ontologyDisplayName}</span>
-        </div>
-      </div>
+      <PlaygroundBrand context={ontologyDisplayName} />
 
       <div className="header-stats">
         <div className="stat-item">

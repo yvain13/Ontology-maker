@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import { ontologyMaker } from './maker.vite.ts'
 
 function resolveBasePath(): string {
   if (process.env.VITE_BASE_PATH) return process.env.VITE_BASE_PATH;
@@ -15,7 +16,7 @@ function resolveBasePath(): string {
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), ontologyMaker()],
   base: resolveBasePath(),
   build: {
     outDir: 'build',

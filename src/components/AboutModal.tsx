@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
 import { X, Info } from 'lucide-react';
+import { Attribution } from '../maker/brand';
 
 interface AboutModalProps {
   onClose: () => void;
@@ -30,6 +31,7 @@ export function AboutModal({ onClose }: AboutModalProps) {
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+          <p className="feature-text" style={{ margin: 0 }}>Ontology Maker. <Attribution /></p>
           <div className="feature-card" style={{ marginBottom: 0 }}>
             <p className="feature-text" style={{ margin: 0 }}>
               Ontology Playground is a community learning and design experience for building RDF/OWL ontologies,

@@ -20,12 +20,14 @@
     "test:watch": "vitest",
     "test:a11y": "vitest run src/a11y",
     "test:performance": "playwright test --config playwright.performance.config.ts",
+    "test:maker": "playwright test --config playwright.maker.config.ts",
     "validate": "tsx scripts/validate-rdf.ts",
     "preview:ontology:list": "tsx scripts/list-changed-catalogue-entries.ts",
     "preview:ontology:render": "tsx scripts/render-ontology-previews.ts",
     "preview:ontology:prepare": "tsx scripts/prepare-ontology-preview-assets.ts"
   },
   "dependencies": {
+    "@fontsource-variable/atkinson-hyperlegible-next": "^5.3.1",
     "@rubensworks/saxes": "^6.0.1",
     "@types/cytoscape": "^3.21.9",
     "@types/sanitize-html": "^2.16.0",
@@ -33,10 +35,13 @@
     "cytoscape-fcose": "^2.2.0",
     "framer-motion": "^12.29.2",
     "lucide-react": "^0.563.0",
+    "mammoth": "^1.13.1",
+    "pdfjs-dist": "^6.5.438",
     "rdf-data-factory": "^2.1.0",
     "rdfxml-streaming-parser": "^3.3.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
+    "read-excel-file": "^9.3.31",
     "relative-to-absolute-iri": "^1.0.8",
     "sanitize-html": "^2.18.1",
     "zustand": "^5.0.10"
