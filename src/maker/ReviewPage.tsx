@@ -27,8 +27,8 @@ export function ReviewPage() {
   const open = async () => {
     try {
       const designer = await import('./lib/openInDesigner');
-      if (opened && designer.designerHasEdits()
-        && !window.confirm('Open this version? It replaces the changes you made in the designer.')) return;
+      if (designer.designerHasEdits()
+        && !window.confirm('Open this in the designer? It replaces the ontology you edited there.')) return;
       designer.openDraft(draft, excluded);
       markOpened();
     } catch {

@@ -137,6 +137,38 @@ test('a workbook with three sheets becomes three linked entities', async ({ page
   await expect(page.getByText('2 entities, 2 properties, 0 relationships')).toBeVisible();
 });
 
+test('a new result never replaces designer edits without asking', async ({ page }) => {
+  await fakeClaude(page, shopReply);
+  await connect(page);
+  await openInDesigner(page, 'shop.xlsx');
+  await page.getByTitle('Add entity type').click();
+  await expect(entityHeaders(page)).toHaveCount(4);
+  await page.getByRole('link', { name: 'Back to review' }).click();
+
+  const questions: string[] = [];
+  let accept = true;
+  page.on('dialog', (dialog) => {
+    questions.push(dialog.message());
+    void (accept ? dialog.accept() : dialog.dismiss());
+  });
+  await page.getByRole('button', { name: /^Discard/ }).click();
+  await page.getByRole('button', { name: 'Create ontology' }).click();
+  accept = false;
+  await page.getByRole('button', { name: 'Open in designer' }).click();
+  await expect.poll(() => questions.at(-1)).toContain('replaces the ontology you edited');
+  await expect(page.getByRole('heading', { name: 'Check what the AI found' })).toBeVisible();
+  accept = true;
+  await page.getByRole('button', { name: 'Open in designer' }).click();
+  await expect(entityHeaders(page)).toHaveCount(3);
+});
+
+test('a Japanese PDF without its own character map is read', async ({ page }) => {
+  const sent = await fakeClaude(page, shopReply);
+  await connect(page);
+  await openInDesigner(page, 'japanese.pdf');
+  expect(sent[0]).toContain('顧客は注文を行う');
+});
+
 test('files that can’t be read each get a clear message', async ({ page }) => {
   await fakeClaude(page, policyReply);
   await connect(page);

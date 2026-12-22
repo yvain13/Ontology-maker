@@ -21,6 +21,12 @@ describe('reading files', () => {
       .toBe('## Returns\nWithin 30 days.\n- One\n- Two\nItem | Fee');
   });
 
+  it('keeps words apart across Word paragraphs, line breaks and nested tables', () => {
+    expect(htmlToText('<p>line one<br />line two</p><ul><li><p>a</p><p>b</p></li></ul>')).toBe('line one line two\n- a b');
+    expect(htmlToText('<table><tr><td><p>Refunds</p><p>14 days</p></td><td><table><tr><td>x</td><td>y</td></tr></table></td></tr></table>'))
+      .toBe('Refunds 14 days | x y');
+  });
+
   it('decodes UTF-8, UTF-16 and older Windows text', () => {
     expect(decodeText(bytes(0xc3, 0xa9))).toBe('é');
     expect(decodeText(bytes(0xff, 0xfe, 0xe9, 0x00))).toBe('é');

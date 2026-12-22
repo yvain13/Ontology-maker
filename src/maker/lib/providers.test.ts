@@ -56,7 +56,10 @@ describe.each(PROVIDERS.map(({ id }) => id))('%s', (id) => {
 
   it.each([
     [401, 'nope', 'key'], [402, 'nope', 'credit'], [429, 'slow down', 'rate'],
-    [429, 'You exceeded your current quota', 'credit'], [400, 'Your credit balance is too low', 'credit'],
+    [429, 'You exceeded your current quota, please check your plan and billing details. Please retry in 30s.', 'rate'],
+    [429, 'Rate limit reached. Visit https://platform.openai.com/account/billing to learn more.', 'rate'],
+    [429, 'You exceeded your current quota. Quota exceeded for metric: free_tier_requests, limit: 0, model: x', 'credit'],
+    [429, 'You exceeded your current quota insufficient_quota', 'credit'], [400, 'Your credit balance is too low', 'credit'],
     [400, 'API key not valid. Please pass a valid API key.', 'key'], [404, 'gone', 'model'],
     [404, 'No endpoints found matching your data policy', 'privacy'], [503, 'x', 'busy'],
     [400, `odd ${KEY}`, 'other'],
@@ -71,6 +74,16 @@ describe.each(PROVIDERS.map(({ id }) => id))('%s', (id) => {
     fetchMock.mockRejectedValue(new TypeError('Failed to fetch'));
     expect(await reason(listModels(provider, KEY))).toMatchObject({ kind: 'blocked' });
   });
+});
+
+it.each(['claude', 'openrouter'] as const)('never asks %s for a longer reply than the context has room for', (id) => {
+  const ask = (contextTokens?: number) => providerById(id).request({
+    ...input(), user: 'x'.repeat(80_000), model: { id: 'm', label: 'M', contextTokens, maxOutputTokens: 32_000 },
+  }).body.max_tokens as number;
+  expect(ask(32_000)).toBeGreaterThan(5000);
+  expect(ask(32_000) + 20_000).toBeLessThan(32_000);
+  expect(ask(200_000)).toBe(32_000);
+  expect(ask()).toBe(32_000);
 });
 
 it('blocks OpenRouter providers that may train on the text unless allowed', async () => {

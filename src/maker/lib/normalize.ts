@@ -111,7 +111,7 @@ const CARDINALITIES: readonly Relationship['cardinality'][] = [
 
 /** Lets quotes match across line breaks, curly quotes and other punctuation. */
 const comparable = (value: string) =>
-  ` ${value.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()} `;
+  ` ${value.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ').trim()} `;
 
 export function createSourceChecker(document: SourceDocument): (quote: unknown) => Sourced {
   const haystack = comparable(document.text);
@@ -188,10 +188,12 @@ export function normalizeDraft(reply: Json, document: SourceDocument): Draft {
       }.`);
       continue;
     }
-    const name = cleanName(raw, 'member') || 'relatesTo';
-    const identity = `${from} ${name} ${to}`;
+    const identity = `${from} ${lookupKey(raw)} ${to}`;
     if (seen.has(identity)) continue;
     seen.add(identity);
+    // Different names can clean up to the same one, and both should stay.
+    const name = unique(cleanName(raw, 'member') || 'relatesTo', (candidate) =>
+      relationships.some((other) => other.from === from && other.to === to && other.name === candidate));
     const cardinality = CARDINALITIES.find((value) => value === item.cardinality) ?? 'one-to-many';
     relationships.push({
       id: `rel-${relationships.length + 1}-${toId(name)}`,

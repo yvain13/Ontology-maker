@@ -80,6 +80,16 @@ describe('normalizeDraft', () => {
     expect(draft.notices).toEqual([expect.stringContaining('“Voucher” isn’t in the entity list')]);
   });
 
+  it('keeps different relationships whose names clean up to the same one', () => {
+    const draft = normalizeDraft({
+      entities: [{ name: '顧客' }, { name: '注文' }],
+      relationships: ['行う', '取り消す', '行う'].map((name) => ({ name, from: '顧客', to: '注文' })),
+    }, document);
+    expect(draft.relationships.map(({ name, description }) => [name, description])).toEqual([
+      ['relatesTo', 'Named “行う” in the original.'], ['relatesTo2', 'Named “取り消す” in the original.'],
+    ]);
+  });
+
   it('survives a hostile reply and always satisfies the Playground’s rules', () => {
     const long = 'International Shipping Return Authorisation';
     const entities = [

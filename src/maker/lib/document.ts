@@ -92,7 +92,13 @@ async function loadPdf(name: string, buffer: ArrayBuffer): Promise<LoadedDocumen
 
   let pdf;
   try {
-    pdf = await pdfjs.getDocument({ data: buffer }).promise;
+    pdf = await pdfjs.getDocument({
+      data: buffer,
+      // Many Chinese, Japanese and Korean PDFs name a standard character map
+      // instead of including one. maker.vite.ts publishes them here.
+      cMapUrl: new URL(`${import.meta.env.BASE_URL}maker/cmaps/`, document.baseURI).href,
+      cMapPacked: true,
+    }).promise;
   } catch (error) {
     if (error instanceof Error && error.name === 'PasswordException') {
       throw new DocumentError(`${name} is password-protected. Remove the password and upload it again.`);
@@ -173,7 +179,12 @@ async function loadWord(name: string, buffer: ArrayBuffer): Promise<LoadedDocume
 /** Keeps the structure that carries meaning: headings, list items and table rows. */
 export function htmlToText(html: string): string {
   const lines: string[] = [];
-  const clean = (node: Element) => (node.textContent ?? '').replace(/\s+/g, ' ').trim();
+  const clean = (node: Element) => {
+    const copy = node.cloneNode(true) as Element;
+    // textContent would run the words on either side of these together.
+    copy.querySelectorAll('br,p,li,td,th,h1,h2,h3,h4,h5,h6').forEach((block) => block.after(' '));
+    return (copy.textContent ?? '').replace(/\s+/g, ' ').trim();
+  };
   const visit = (parent: Element) => {
     for (const node of parent.children) {
       const tag = node.tagName;
@@ -192,7 +203,8 @@ export function htmlToText(html: string): string {
         }
       } else if (tag === 'TABLE') {
         for (const row of node.querySelectorAll('tr')) {
-          lines.push(Array.from(row.children).map(clean).join(' | '));
+          // A table inside a cell is read as part of that cell.
+          if (row.closest('table') === node) lines.push(Array.from(row.children).map(clean).join(' | '));
         }
       } else lines.push(clean(node));
     }

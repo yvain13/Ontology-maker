@@ -1,3 +1,5 @@
+import { createReadStream, existsSync, readdirSync, readFileSync } from 'node:fs';
+import { basename, join } from 'node:path';
 import type { Plugin } from 'vite';
 
 /**
@@ -24,6 +26,10 @@ const PLAYGROUND_ORIGINS = [
  * them in the bundle everyone downloads first; they should load on demand.
  */
 const FILE_READERS = /node_modules\/(pdfjs-dist|mammoth|read-excel-file|fflate|saxen|unzipper-esm|worker-f|jszip|pako|bluebird|underscore|xmlbuilder|lop|option|dingbat-to-unicode|@xmldom|base64-js|path-is-absolute|argparse|sprintf-js)\//;
+
+/** Character maps the PDF reader fetches when a PDF names one but doesn't include it. */
+const CHARACTER_MAPS = join(import.meta.dirname, 'node_modules/pdfjs-dist/cmaps');
+const CHARACTER_MAPS_PATH = 'maker/cmaps/';
 
 /** Backends the Playground can be configured to use at build time. */
 function configuredOrigins(env: NodeJS.ProcessEnv): string[] {
@@ -98,6 +104,19 @@ export function ontologyMaker(): Plugin {
     configResolved(config) {
       base = config.base;
       build = config.command === 'build';
+    },
+    configureServer(server) {
+      server.middlewares.use((request, response, next) => {
+        const path = (request.url ?? '').split('?')[0];
+        const map = join(CHARACTER_MAPS, basename(path));
+        if (path !== `${base}${CHARACTER_MAPS_PATH}${basename(path)}` || !path.endsWith('.bcmap') || !existsSync(map)) return next();
+        createReadStream(map).pipe(response);
+      });
+    },
+    generateBundle() {
+      for (const name of readdirSync(CHARACTER_MAPS)) {
+        this.emitFile({ type: 'asset', fileName: CHARACTER_MAPS_PATH + name, source: readFileSync(join(CHARACTER_MAPS, name)) });
+      }
     },
     transformIndexHtml: { order: 'pre', handler: (html) => brandHtml(html, { base, build }) },
   };

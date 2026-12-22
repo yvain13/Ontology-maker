@@ -2,6 +2,8 @@
  * One small connector per AI provider. Each is called straight from the
  * browser with the user's own key; there is no server in between.
  */
+import { estimateTokens } from './document';
+
 export type ProviderId = 'claude' | 'openai' | 'gemini' | 'openrouter';
 
 export type FailureKind =
@@ -74,6 +76,14 @@ const chatMessages = ({ system, user }: GenerateRequest) => [
   { role: 'user', content: user },
 ];
 
+/** The longest reply to ask for: what's left once the prompt is in, as both share the model's context. */
+function replyTokens({ model, system, user }: GenerateRequest, wanted: number): number {
+  if (!model.contextTokens) return wanted;
+  // The prompt's size is an estimate, so leave some slack.
+  const room = Math.floor((model.contextTokens - estimateTokens(system) - estimateTokens(user)) * 0.8);
+  return Math.max(1024, Math.min(wanted, room));
+}
+
 /** OpenAI's stream format, which OpenRouter shares. */
 function readChatChunk(chunk: Json): Chunk {
   if (chunk.error) {
@@ -108,13 +118,13 @@ const claude: Provider = {
     maxOutputTokens: positive(model.max_tokens),
   })),
   preferred: /opus/,
-  request: ({ model, system, user }) => ({
+  request: (input) => ({
     path: '/v1/messages',
     body: {
-      model: model.id,
-      max_tokens: Math.min(model.maxOutputTokens ?? 8192, 64_000),
-      system,
-      messages: [{ role: 'user', content: user }],
+      model: input.model.id,
+      max_tokens: replyTokens(input, Math.min(input.model.maxOutputTokens ?? 8192, 64_000)),
+      system: input.system,
+      messages: [{ role: 'user', content: input.user }],
       stream: true,
     },
   }),
@@ -235,7 +245,7 @@ const openrouter: Provider = {
     body: {
       model: input.model.id,
       messages: chatMessages(input),
-      max_tokens: Math.min(input.model.maxOutputTokens ?? 16_000, 32_000),
+      max_tokens: replyTokens(input, Math.min(input.model.maxOutputTokens ?? 16_000, 32_000)),
       provider: { data_collection: input.allowTraining ? 'allow' : 'deny' },
       stream: true,
     },
@@ -254,7 +264,11 @@ export function explainFailure(provider: Provider, status: number | undefined, d
   if (/data policy|data_collection|privacy settings/i.test(detail)) {
     return new AiError('privacy', 'This model only runs on providers that may train on your text. Allow them in step 1, or pick another model.');
   }
-  if (status === 402 || /credit balance|insufficient_quota|exceeded your current quota|billing/i.test(detail)) {
+  // Ordinary rate limits also mention quotas and billing. Gemini says "limit: 0" when a plan excludes the model.
+  const outOfCredit = status === 429
+    ? /credit balance|insufficient_quota|limit: 0\b(?!\.)/i
+    : /credit balance|insufficient_quota|exceeded your current quota|billing/i;
+  if (status === 402 || outOfCredit.test(detail)) {
     return new AiError('credit', `Your ${name} account has no credit left, or this model isn’t in its plan. Add credit with ${name}, or pick another model.`);
   }
   if (status === 401 || /api[_ ]key[_ ](not[_ ]valid|invalid)|invalid.{0,10}api.key/i.test(detail)) {

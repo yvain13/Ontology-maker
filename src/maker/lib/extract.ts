@@ -7,7 +7,7 @@ const SYSTEM = `You design ontologies from documents. Read the document and desc
 Rules:
 - Entities are types of things, never individual records: "Customer", not "Priya".
 - Include at most ${MAX_ENTITIES} entities, most important first. Only include what the document supports. Usually give each at most 10 properties.
-- Entity names are singular nouns such as "Customer". Property names are camelCase such as "orderDate". Use letters, digits, hyphens and underscores, at most 26 characters.
+- Entity names are singular nouns such as "Customer". Property names are camelCase such as "orderDate". Use only the letters A to Z, digits, hyphens and underscores, at most 26 characters. If the document is in another language, translate the names into English, but keep each "source" in the original language.
 - Property "type" is one of: string, integer, decimal, double, date, datetime, boolean, enum. For enum, list the "values". Add "unit" when there is one.
 - Set "isIdentifier" to true on the one property that identifies each entity, if the document has one. It must be a string or an integer.
 - Relationship names are verbs such as "places". "from" and "to" are entity names from your own list. "cardinality" is one of: one-to-one, one-to-many, many-to-one, many-to-many, read from "from" to "to".

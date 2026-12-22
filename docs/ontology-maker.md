@@ -105,6 +105,5 @@ These need real keys and the published site, so automated tests can't cover them
 ## Known limits
 
 - One file at a time, up to 10 MB, 50 PDF pages, 10 sheets and 150,000 characters.
-- Scans aren't read. Neither are some older Chinese, Japanese and Korean PDFs that
-  don't include their own character maps.
+- Scans aren't read.
 - Token counts are estimates.
